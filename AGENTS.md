@@ -29,7 +29,7 @@ Manual verification is expected after changes (see Testing Guidelines). For quic
 ## Coding Style & Naming Conventions
 
 - JavaScript is plain (no TypeScript, no bundler).
-- Use 2-space indentation and keep UI strings in Japanese.
+- Follow existing formatting and keep UI strings in Japanese.
 - Prefer clear, descriptive names (e.g., `handleExtensionContextInvalidated`).
 - Keep settings keys consistent with existing storage keys in `CLAUDE.md`.
 
