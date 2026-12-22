@@ -62,4 +62,18 @@ for (const file of requiredPopupOrder) {
 }
 ok('UI guards load before settings controllers and safe overrides load after them');
 
+const contentUi = fs.readFileSync(path.join(extension, 'content-ui.js'), 'utf8');
+if (contentUi.includes('id="gx-apikey"') || contentUi.includes('id="gx-onboard-key"') || contentUi.includes('apiKeyInput.value')) {
+  fail('content-ui.js must not render API key inputs or write API keys into the page DOM');
+}
+ok('content-ui.js does not expose API keys in page DOM');
+
+for (const file of ['background.js', 'options.js', 'popup.js', 'content-ui.js']) {
+  const src = fs.readFileSync(path.join(extension, file), 'utf8');
+  if (src.includes('generativelanguage.googleapis.com') && src.includes('?key=')) {
+    fail(`${file} must send Gemini API key via x-goog-api-key header instead of URL query string`);
+  }
+}
+ok('Gemini API requests send the API key via x-goog-api-key header');
+
 console.log('[security-audit] all checks passed');
