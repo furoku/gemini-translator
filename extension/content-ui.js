@@ -313,6 +313,7 @@ function setupPanelLogic(panel) {
     // Draggable State
     let expandedPosition = null;
     let savedModelSnapshot = DEFAULT_MODEL;
+    let autoTranslatePref = true;
 
     // State Logic for Min/Max
     const setPanelFixedPosition = ({ topPx = null, rightPx = '12px', bottomPx = null }) => {
@@ -342,6 +343,7 @@ function setupPanelLogic(panel) {
         } else {
             // Capture current position while docked (before moving)
             const rect = panel.getBoundingClientRect();
+            const hasVisibleRect = rect.width > 0 && rect.height > 0;
             const currentTop = rect.top;
             const currentRight = window.innerWidth - rect.right;
 
@@ -370,8 +372,10 @@ function setupPanelLogic(panel) {
             `;
 
             // Apply dynamic position (align right shoulders)
-            const topPx = (currentTop > 0) ? currentTop : (PANEL_MARGIN.expandedTop + 80);
-            const rightPx = (currentRight >= 0) ? currentRight : PANEL_MARGIN.expandedRight;
+            const topPx = (hasVisibleRect && currentTop > 0) ? currentTop : (PANEL_MARGIN.expandedTop + 80);
+            const rightPx = (hasVisibleRect && currentRight >= 0 && (currentRight + 300) <= window.innerWidth)
+                ? currentRight
+                : PANEL_MARGIN.expandedRight;
 
             setPanelFixedPosition({
                 topPx: `${topPx}px`,
@@ -577,8 +581,8 @@ function setupPanelLogic(panel) {
         MODEL_MIGRATION_KEY
     ], (res) => {
         // Toggle
-        const isEnabled = res.isAutoTranslateEnabled !== false;
-        toggle.checked = isEnabled && !!res.geminiApiKey;
+        autoTranslatePref = res.isAutoTranslateEnabled !== false;
+        toggle.checked = autoTranslatePref && !!res.geminiApiKey;
         updateToggleStyle(toggle.checked);
 
         // Stats (Use modelStats now)
@@ -656,6 +660,7 @@ function setupPanelLogic(panel) {
     // Event Listeners
     toggle.addEventListener('change', (e) => {
         const checked = e.target.checked;
+        autoTranslatePref = checked;
         updateToggleStyle(checked);
         chrome.storage.local.set({ isAutoTranslateEnabled: checked });
         if (checked) {
@@ -766,28 +771,30 @@ function setupPanelLogic(panel) {
                 updateStatsUI(r.modelStats || {}, r.geminiModel || DEFAULT_MODEL);
             });
         }
-        if (changes.geminiApiKey) {
-            cachedApiKey = (changes.geminiApiKey.newValue || '').trim();
-            updateApiKeyStatusUI(!!cachedApiKey);
-            if (cachedApiKey) {
-                hideOnboarding();
-                if (toggle && toggle.checked && isSiteAllowed) {
-                    if (isXHost) scanExistingTweets();
-                    scanPageContent({ force: false });
-                }
-            }
-            updateSaveDirty();
+        if (changes.isAutoTranslateEnabled) {
+            autoTranslatePref = changes.isAutoTranslateEnabled.newValue !== false;
         }
         if (changes.geminiModel) {
             savedModelSnapshot = changes.geminiModel.newValue || DEFAULT_MODEL;
+            if (modelSelect) modelSelect.value = savedModelSnapshot;
             updateSaveDirty();
         }
-        if (changes.isAutoTranslateEnabled && toggle) {
-            const enabled = changes.isAutoTranslateEnabled.newValue !== false;
-            const canRun = enabled && !!cachedApiKey;
-            toggle.checked = canRun;
-            updateToggleStyle(canRun);
-            if (canRun) {
+        if (changes.geminiApiKey || changes.isAutoTranslateEnabled) {
+            if (changes.geminiApiKey) {
+                cachedApiKey = (changes.geminiApiKey.newValue || '').trim();
+                updateApiKeyStatusUI(!!cachedApiKey);
+                if (cachedApiKey) {
+                    hideOnboarding();
+                }
+                updateSaveDirty();
+            }
+            const canRun = autoTranslatePref && !!cachedApiKey;
+            if (toggle) {
+                toggle.checked = canRun;
+                updateToggleStyle(canRun);
+            }
+            if (canRun && isSiteAllowed) {
+                if (isXHost) scanExistingTweets();
                 scanPageContent({ force: false });
                 processQueue();
             }

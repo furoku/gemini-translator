@@ -17,7 +17,11 @@ function ok(message) {
 if (manifest.background?.service_worker !== 'background-entry.js' || manifest.background?.type !== 'module') {
   fail('manifest must use the model-migration background entry module');
 }
-ok('background migration entry is active');
+const backgroundEntry = fs.readFileSync(path.join(extension, 'background-entry.js'), 'utf8');
+if (!backgroundEntry.includes("import './background.js'") || /\bimport\s*\(/.test(backgroundEntry)) {
+  fail('background-entry.js must statically import background.js (MV3 service workers forbid dynamic import())');
+}
+ok('background migration entry is active and uses static MV3 imports');
 
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const forbidden = tracked.filter((file) => file === 'extension/Their' || file.startsWith('extension/node_modules/'));

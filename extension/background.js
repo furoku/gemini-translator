@@ -421,6 +421,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'TRANSLATE_TEXT_BG') {
     (async () => {
       try {
+        if (globalThis.__gxModelMigrationReady) {
+          await globalThis.__gxModelMigrationReady;
+        }
         // Get Settings & State
         const settings = await chrome.storage.local.get([
           'geminiApiKey',
