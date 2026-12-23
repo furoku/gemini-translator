@@ -134,22 +134,12 @@ function createPanel() {
 	                 ${closeIconSvg}
 	            </button>
             <!-- Onboarding Overlay -->
-            <form id="gx-onboard" autocomplete="off" style="display:none; position:absolute; inset:0; background: #ffffff; border-radius:16px; padding:20px 18px 18px 18px; z-index:2; box-shadow: rgba(0,0,0,0.06) 0 8px 30px;">
+            <div id="gx-onboard" style="display:none; position:absolute; inset:0; background: #ffffff; border-radius:16px; padding:20px 18px 18px 18px; z-index:2; box-shadow: rgba(0,0,0,0.06) 0 8px 30px;">
                 <div style="font-weight:800; font-size:16px; margin-bottom:8px; color:#0f1419;">はじめに</div>
-                <div style="font-size:13px; color:#536471; line-height:1.5; margin-bottom:14px;">GeminiのAPIキーを入力してモデルを選ぶと翻訳が始まります。</div>
-                <label style="display:block; font-size:12px; font-weight:700; color:#0f1419; margin-bottom:6px;">API Key</label>
-                <input type="text" id="gx-onboard-user" autocomplete="username" placeholder="Username" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
-                <input type="password" id="gx-onboard-key" autocomplete="new-password" placeholder="AI Studio Key" style="width:100%; border:1px solid #cfd9de; border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:14px; outline:none;">
-                <label style="display:block; font-size:12px; font-weight:700; color:#0f1419; margin-bottom:6px;">モデル</label>
-                <select id="gx-onboard-model" style="width:100%; border:1px solid #cfd9de; border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:18px; background:white; appearance:none; -webkit-appearance:none;">
-                    <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash-Lite</option>
-                    <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
-                    <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash-Lite</option>
-                </select>
-                <button id="gx-onboard-save" type="button" style="width:100%; background-color:#0f1419; color:#ffffff; border:2px solid transparent; padding:12px; border-radius:9999px; font-weight:700; font-size:14px; cursor:pointer; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;">保存して開始</button>
+                <div style="font-size:13px; color:#536471; line-height:1.5; margin-bottom:16px;">セキュリティ保護のため、GeminiのAPIキーは拡張機能の設定画面（またはツールバーのポップアップ）から登録してください。登録が完了すると自動で翻訳が始まります。</div>
+                <button id="gx-onboard-open-options" type="button" style="width:100%; background-color:#0f1419; color:#ffffff; border:2px solid transparent; padding:12px; border-radius:9999px; font-weight:700; font-size:14px; cursor:pointer; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;">設定画面でAPIキーを登録</button>
                 <div id="gx-onboard-msg" style="font-size:12px; color:#00ba7c; margin-top:8px; min-height:16px;"></div>
-            </form>
+            </div>
             
             <!-- Header -->
 	            <div id="gx-header" class="css-175oi2r" style="cursor: move; padding: 12px 16px 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eff3f4; min-height: 50px;">
@@ -231,14 +221,15 @@ function createPanel() {
 	                            </select>
 	                        </div>
 
-	                    <!-- API Key -->
-	                    <form id="gx-key-form" autocomplete="off">
-	                        <div style="margin-bottom: 20px;">
-	                            <label style="display: block; font-size: 13px; margin-bottom: 6px; font-weight: 700; color: #0f1419;">API Key</label>
-	                            <input type="text" id="gx-user" autocomplete="username" placeholder="Username" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
-	                            <input type="password" id="gx-apikey" autocomplete="new-password" placeholder="AI Studio Key" style="width: 100%; border: 1px solid #cfd9de; border-radius: 8px; padding: 10px 12px; font-size: 14px; color: #0f1419; box-sizing: border-box; outline: none; transition: border 0.2s;">
-	                        </div>
-	                    </form>
+                        <!-- API Key Status (managed only in trusted extension pages) -->
+                        <div style="margin-bottom: 16px; padding: 10px 12px; border: 1px solid #eff3f4; border-radius: 10px; background-color: #f7f9f9;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                                <span style="font-size: 12px; font-weight: 700; color: #0f1419;">API Key</span>
+                                <span id="gx-apikey-status" style="font-size: 11px; font-weight: 700; color: #536471;">確認中...</span>
+                            </div>
+                            <div style="font-size: 11px; color: #536471; line-height: 1.4; margin-bottom: 8px;">閲覧中のページからキーを隔離するため、変更は拡張機能の設定画面で行います。</div>
+                            <button id="gx-manage-apikey" type="button" style="width:100%; background:#ffffff; color:#0f1419; border:1px solid #cfd9de; padding:8px 10px; border-radius:9999px; cursor:pointer; font-weight:700; font-size: 12px;">設定画面でAPIキーを管理</button>
+                        </div>
 		                </div>
 
                         <button id="gx-save" style="width: 100%; margin-top: 16px; background-color: #0f1419; color: white; border: 2px solid transparent; padding: 12px; border-radius: 9999px; cursor: pointer; font-weight: 700; font-size: 14px; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;">保存</button>
@@ -291,27 +282,38 @@ function setupPanelLogic(panel) {
     const openOptionsBtn = panel.querySelector('#gx-open-options');
     const modelSelect = panel.querySelector('#gx-model');
     const directionSelect = panel.querySelector('#gx-direction');
-    const apiKeyInput = panel.querySelector('#gx-apikey');
+    const apiKeyStatusEl = panel.querySelector('#gx-apikey-status');
+    const manageApiKeyBtn = panel.querySelector('#gx-manage-apikey');
     const saveBtn = panel.querySelector('#gx-save');
     const msgEl = panel.querySelector('#gx-msg');
     const metaVersionEl = panel.querySelector('#gx-meta-version');
     const metaAuthorEl = panel.querySelector('#gx-meta-author');
     const onboard = panel.querySelector('#gx-onboard');
-    const onboardKey = panel.querySelector('#gx-onboard-key');
-    const onboardModel = panel.querySelector('#gx-onboard-model');
-    const onboardSave = panel.querySelector('#gx-onboard-save');
+    const onboardOpenOptionsBtn = panel.querySelector('#gx-onboard-open-options');
     const onboardMsg = panel.querySelector('#gx-onboard-msg');
 
-    // Prevent form submission (Enter key) from navigating/reloading the page.
-    const keyForm = panel.querySelector('#gx-key-form');
-    onboard?.addEventListener('submit', (e) => e.preventDefault());
-    keyForm?.addEventListener('submit', (e) => e.preventDefault());
+    const updateApiKeyStatusUI = (hasKey) => {
+        if (!apiKeyStatusEl) return;
+        apiKeyStatusEl.textContent = hasKey ? '設定済み' : '未設定';
+        apiKeyStatusEl.style.color = hasKey ? '#00ba7c' : '#f4212e';
+    };
 
+    const requestOpenOptions = (feedbackEl) => {
+        try {
+            chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS_PAGE' }, (res) => {
+                if (chrome.runtime.lastError || !res?.success) {
+                    if (feedbackEl) setMsg(feedbackEl, '拡張機能アイコンから設定画面を開いてください', false);
+                }
+            });
+        } catch (e) {
+            if (feedbackEl) setMsg(feedbackEl, '拡張機能アイコンから設定画面を開いてください', false);
+        }
+    };
 
     // Draggable State
     let expandedPosition = null;
-    let savedKeySnapshot = '';
     let savedModelSnapshot = DEFAULT_MODEL;
+    let autoTranslatePref = true;
 
     // State Logic for Min/Max
     const setPanelFixedPosition = ({ topPx = null, rightPx = '12px', bottomPx = null }) => {
@@ -341,6 +343,7 @@ function setupPanelLogic(panel) {
         } else {
             // Capture current position while docked (before moving)
             const rect = panel.getBoundingClientRect();
+            const hasVisibleRect = rect.width > 0 && rect.height > 0;
             const currentTop = rect.top;
             const currentRight = window.innerWidth - rect.right;
 
@@ -369,8 +372,10 @@ function setupPanelLogic(panel) {
             `;
 
             // Apply dynamic position (align right shoulders)
-            const topPx = (currentTop > 0) ? currentTop : (PANEL_MARGIN.expandedTop + 80);
-            const rightPx = (currentRight >= 0) ? currentRight : PANEL_MARGIN.expandedRight;
+            const topPx = (hasVisibleRect && currentTop > 0) ? currentTop : (PANEL_MARGIN.expandedTop + 80);
+            const rightPx = (hasVisibleRect && currentRight >= 0 && (currentRight + 300) <= window.innerWidth)
+                ? currentRight
+                : PANEL_MARGIN.expandedRight;
 
             setPanelFixedPosition({
                 topPx: `${topPx}px`,
@@ -482,9 +487,8 @@ function setupPanelLogic(panel) {
 
     const updateSaveDirty = () => {
         if (!saveBtn) return;
-        const keyNow = (apiKeyInput?.value || '').trim();
         const modelNow = modelSelect?.value || DEFAULT_MODEL;
-        const dirty = (keyNow !== (savedKeySnapshot || '')) || (modelNow !== (savedModelSnapshot || DEFAULT_MODEL));
+        const dirty = modelNow !== (savedModelSnapshot || DEFAULT_MODEL);
         saveBtn.classList.toggle('gx-save--dirty', dirty);
     };
 
@@ -494,11 +498,8 @@ function setupPanelLogic(panel) {
         el.addEventListener('focus', () => el.style.border = '1px solid #1d9bf0');
         el.addEventListener('blur', () => el.style.border = '1px solid #cfd9de');
     };
-    addFocusEffects(apiKeyInput);
     addFocusEffects(modelSelect);
     addFocusEffects(directionSelect);
-    addFocusEffects(onboardKey);
-    addFocusEffects(onboardModel);
 
     // Lightweight toast helper using existing message nodes
     const setMsg = (el, text, ok = true) => {
@@ -506,53 +507,15 @@ function setupPanelLogic(panel) {
         el.style.color = ok ? '#00ba7c' : '#f4212e';
     };
 
-    const testApiKey = async (key, model) => {
-        // Use low-cost countTokens endpoint for a quick live check
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), TEST_TIMEOUT_MS);
-        try {
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:countTokens?key=${key}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: 'ping' }] }] }),
-                signal: controller.signal
-            });
-            clearTimeout(timer);
-            if (!resp.ok) {
-                const err = await resp.json().catch(() => ({}));
-                if (resp.status === 403) throw new Error('キーが無効か権限がありません (403)');
-                if (resp.status === 429) throw new Error('リクエスト上限に達しました (429)');
-                throw new Error(err.error?.message || `HTTP ${resp.status}`);
-            }
-        } catch (e) {
-            clearTimeout(timer);
-            if (e.name === 'AbortError') throw new Error('キー確認がタイムアウトしました (5秒)');
-            throw e;
-        }
-    };
-
-    const humanizeKeyTestError = (err) => {
-        const msg = String(err?.message || err || '');
-        const m = msg.toLowerCase();
-        if (!msg) return '確認に失敗しました。もう一度お試しください。';
-        if (m.includes('403')) return 'このAPIキーでは利用できません。キーと権限を確認してください。';
-        if (m.includes('429')) return '混み合っています。少し待ってからもう一度お試しください。';
-        if (m.includes('timeout') || m.includes('5秒')) return '通信がタイムアウトしました。時間をおいて再試行してください。';
-        return '確認に失敗しました。キーを確認して、もう一度お試しください。';
-    };
 
 
-
-    const showOnboarding = (prefillModel) => {
-        // Prefill model choice and keep key empty to encourage fresh input
-        onboardModel.value = prefillModel || DEFAULT_MODEL;
-        onboardKey.value = '';
-        onboardMsg.textContent = '';
+    const showOnboarding = () => {
+        if (onboardMsg) onboardMsg.textContent = '';
         // Force expanded view to ensure visibility
         setPanelState(false);
         expandedView.style.display = 'flex';
         requestAnimationFrame(() => {
-            onboard.style.display = 'block';
+            if (onboard) onboard.style.display = 'block';
         });
     };
     triggerOnboarding = showOnboarding;
@@ -618,8 +581,8 @@ function setupPanelLogic(panel) {
         MODEL_MIGRATION_KEY
     ], (res) => {
         // Toggle
-        const isEnabled = res.isAutoTranslateEnabled !== false;
-        toggle.checked = isEnabled && !!res.geminiApiKey;
+        autoTranslatePref = res.isAutoTranslateEnabled !== false;
+        toggle.checked = autoTranslatePref && !!res.geminiApiKey;
         updateToggleStyle(toggle.checked);
 
         // Stats (Use modelStats now)
@@ -642,9 +605,8 @@ function setupPanelLogic(panel) {
         // Settings
         modelSelect.value = currentModel;
         directionSelect.value = res.translationDirection || DIR_EN_JA;
-        if (res.geminiApiKey) apiKeyInput.value = res.geminiApiKey;
         cachedApiKey = (res.geminiApiKey || '').trim();
-        savedKeySnapshot = cachedApiKey;
+        updateApiKeyStatusUI(!!cachedApiKey);
         savedModelSnapshot = currentModel;
         translationDirection = res.translationDirection || DIR_EN_JA;
 
@@ -698,6 +660,7 @@ function setupPanelLogic(panel) {
     // Event Listeners
     toggle.addEventListener('change', (e) => {
         const checked = e.target.checked;
+        autoTranslatePref = checked;
         updateToggleStyle(checked);
         chrome.storage.local.set({ isAutoTranslateEnabled: checked });
         if (checked) {
@@ -760,7 +723,8 @@ function setupPanelLogic(panel) {
         updateSaveDirty();
     });
 
-    apiKeyInput?.addEventListener('input', updateSaveDirty);
+    manageApiKeyBtn?.addEventListener('click', () => requestOpenOptions(msgEl));
+    onboardOpenOptionsBtn?.addEventListener('click', () => requestOpenOptions(onboardMsg));
 
     const setSettingsExpanded = (expanded) => {
         const next = !!expanded;
@@ -784,74 +748,19 @@ function setupPanelLogic(panel) {
 
 
     saveBtn.addEventListener('click', () => {
-        const key = apiKeyInput.value.trim();
         const model = modelSelect.value;
-        if (!validateApiKey(key)) {
-            setMsg(msgEl, 'APIキーの形式が正しくありません', false);
-            return;
-        }
         saveBtn.textContent = '保存中...';
-        setMsg(msgEl, 'キー確認中...', true);
-
-        testApiKey(key, model).then(() => {
-            chrome.storage.local.set({
-                geminiApiKey: key,
-                geminiModel: model
-            }, () => {
-                cachedApiKey = key;
-                savedKeySnapshot = key;
-                savedModelSnapshot = model;
-                updateSaveDirty();
-                saveBtn.textContent = '保存';
-                setMsg(msgEl, '設定を保存しました', true);
-                // Force stats update
-                chrome.storage.local.get(['modelStats'], (r) => {
-                    updateStatsUI(r.modelStats || {}, model);
-                });
-                setTimeout(() => { msgEl.textContent = ''; }, 2000);
-            });
-        }).catch((err) => {
+        chrome.storage.local.set({
+            geminiModel: model
+        }, () => {
+            savedModelSnapshot = model;
+            updateSaveDirty();
             saveBtn.textContent = '保存';
-            setMsg(msgEl, humanizeKeyTestError(err), false);
-        });
-    });
-
-    onboardSave.addEventListener('click', () => {
-        const key = onboardKey.value.trim();
-        const model = onboardModel.value;
-        if (!key) {
-            setMsg(onboardMsg, 'APIキーを入力してください', false);
-            return;
-        }
-        if (!validateApiKey(key)) {
-            setMsg(onboardMsg, 'APIキーの形式が正しくありません', false);
-            return;
-        }
-        onboardSave.textContent = '保存中...';
-        setMsg(onboardMsg, 'キー確認中...', true);
-
-        testApiKey(key, model).then(() => {
-            chrome.storage.local.set({
-                geminiApiKey: key,
-                geminiModel: model,
-                isAutoTranslateEnabled: true
-            }, () => {
-                cachedApiKey = key;
-                apiKeyInput.value = key;
-                modelSelect.value = model;
-                toggle.checked = true;
-                updateToggleStyle(true);
-                setMsg(onboardMsg, '設定を保存しました', true);
-                setTimeout(() => {
-                    onboardSave.textContent = '保存して開始';
-                    hideOnboarding();
-                    scanExistingTweets();
-                    processQueue();
-                }, 600);
+            setMsg(msgEl, 'モデル設定を保存しました', true);
+            chrome.storage.local.get(['modelStats'], (r) => {
+                updateStatsUI(r.modelStats || {}, model);
             });
-        }).catch((err) => {
-            onboardSave.textContent = '保存して開始';
-            setMsg(onboardMsg, humanizeKeyTestError(err), false);
+            setTimeout(() => { msgEl.textContent = ''; }, 2000);
         });
     });
 
@@ -862,21 +771,30 @@ function setupPanelLogic(panel) {
                 updateStatsUI(r.modelStats || {}, r.geminiModel || DEFAULT_MODEL);
             });
         }
-        if (changes.geminiApiKey) {
-            cachedApiKey = (changes.geminiApiKey.newValue || '').trim();
-            savedKeySnapshot = cachedApiKey;
-            updateSaveDirty();
+        if (changes.isAutoTranslateEnabled) {
+            autoTranslatePref = changes.isAutoTranslateEnabled.newValue !== false;
         }
         if (changes.geminiModel) {
             savedModelSnapshot = changes.geminiModel.newValue || DEFAULT_MODEL;
+            if (modelSelect) modelSelect.value = savedModelSnapshot;
             updateSaveDirty();
         }
-        if (changes.isAutoTranslateEnabled && toggle) {
-            const enabled = changes.isAutoTranslateEnabled.newValue !== false;
-            const canRun = enabled && !!cachedApiKey;
-            toggle.checked = canRun;
-            updateToggleStyle(canRun);
-            if (canRun) {
+        if (changes.geminiApiKey || changes.isAutoTranslateEnabled) {
+            if (changes.geminiApiKey) {
+                cachedApiKey = (changes.geminiApiKey.newValue || '').trim();
+                updateApiKeyStatusUI(!!cachedApiKey);
+                if (cachedApiKey) {
+                    hideOnboarding();
+                }
+                updateSaveDirty();
+            }
+            const canRun = autoTranslatePref && !!cachedApiKey;
+            if (toggle) {
+                toggle.checked = canRun;
+                updateToggleStyle(canRun);
+            }
+            if (canRun && isSiteAllowed) {
+                if (isXHost) scanExistingTweets();
                 scanPageContent({ force: false });
                 processQueue();
             }

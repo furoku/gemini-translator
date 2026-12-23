@@ -17,7 +17,11 @@ function ok(message) {
 if (manifest.background?.service_worker !== 'background-entry.js' || manifest.background?.type !== 'module') {
   fail('manifest must use the model-migration background entry module');
 }
-ok('background migration entry is active');
+const backgroundEntry = fs.readFileSync(path.join(extension, 'background-entry.js'), 'utf8');
+if (!backgroundEntry.includes("import './background.js'") || /\bimport\s*\(/.test(backgroundEntry)) {
+  fail('background-entry.js must statically import background.js (MV3 service workers forbid dynamic import())');
+}
+ok('background migration entry is active and uses static MV3 imports');
 
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
 const forbidden = tracked.filter((file) => file === 'extension/Their' || file.startsWith('extension/node_modules/'));
@@ -61,5 +65,19 @@ for (const file of requiredPopupOrder) {
   cursor = index;
 }
 ok('UI guards load before settings controllers and safe overrides load after them');
+
+const contentUi = fs.readFileSync(path.join(extension, 'content-ui.js'), 'utf8');
+if (contentUi.includes('id="gx-apikey"') || contentUi.includes('id="gx-onboard-key"') || contentUi.includes('apiKeyInput.value')) {
+  fail('content-ui.js must not render API key inputs or write API keys into the page DOM');
+}
+ok('content-ui.js does not expose API keys in page DOM');
+
+for (const file of ['background.js', 'options.js', 'popup.js', 'content-ui.js']) {
+  const src = fs.readFileSync(path.join(extension, file), 'utf8');
+  if (src.includes('generativelanguage.googleapis.com') && src.includes('?key=')) {
+    fail(`${file} must send Gemini API key via x-goog-api-key header instead of URL query string`);
+  }
+}
+ok('Gemini API requests send the API key via x-goog-api-key header');
 
 console.log('[security-audit] all checks passed');

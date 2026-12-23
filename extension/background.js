@@ -299,9 +299,12 @@ async function translateWithGeminiPrompt(prompt, apiKey, modelName = DEFAULT_MOD
 
   const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
-  const response = await fetchWithRetry(`${API_URL}?key=${apiKey}`, {
+  const response = await fetchWithRetry(API_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    },
     body: JSON.stringify({
       contents: [{ parts: [{ text: String(prompt || '') }] }]
     })
@@ -332,10 +335,11 @@ async function translateWithGemini(text, apiKey, modelName = DEFAULT_MODEL, dire
 
   const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
-  const response = await fetchWithRetry(`${API_URL}?key=${apiKey}`, {
+  const response = await fetchWithRetry(API_URL, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
     },
     body: JSON.stringify({
       contents: [{
@@ -417,6 +421,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'TRANSLATE_TEXT_BG') {
     (async () => {
       try {
+        if (globalThis.__gxModelMigrationReady) {
+          await globalThis.__gxModelMigrationReady;
+        }
         // Get Settings & State
         const settings = await chrome.storage.local.get([
           'geminiApiKey',
